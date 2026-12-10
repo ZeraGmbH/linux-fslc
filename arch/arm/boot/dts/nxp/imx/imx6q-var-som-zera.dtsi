@@ -249,7 +249,17 @@
 			0 0x00004000 0x00001000   /* msg1  */
 			0 0x00010000 0x00010000>;   /* dbg  */
 			
-		fsl,weim-cs-timing = <0x01a10c09 0x00001100 /* EIM Chip-Select n General Configuration Register 1&2 */
+		/* GCR2 ADH (bits 3-2) = 2: hold the multiplexed address for 2 EIM clock cycles
+		 * after ADV/ALE negation (this is the i.MX6 reset default for CS0; see RM
+		 * EIM_CSnGCR2). With ADH = 0 the EIM tri-states the address/data bus
+		 * immediately at ADV/ALE negation and the bus floats until OE is asserted.
+		 * The FPGA demultiplexes the address with a level latch that closes on
+		 * ADV/ALE negation, so it can latch corrupted address bits from the
+		 * floating bus. If the decode of the Fehlerrechner region (0x3xxx) gets
+		 * corrupted, the FPGA stops driving the buffered upper 16-bit half of a
+		 * 32-bit read and outputs 0x0000 instead: the upper 16 bits of the energy
+		 * counter registers (ECAL, e.g. MTCNTact) are then read as zero. */
+		fsl,weim-cs-timing = <0x01a10c09 0x00001108 /* EIM Chip-Select n General Configuration Register 1&2 */
 			0x08023101 0x00000008 /* EIM Chip-Select n Read Configuration Register 1&2 */
 			0x08049681 0x00000000 /* EIM Chip-Select n Write Configuration Register 1&2 */ >;
 
